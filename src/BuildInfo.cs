@@ -14,6 +14,6 @@ namespace BatHta2Exe
         public const string Copyright = "Copyright (c) 2026 Arvino Kavindra Subagus";
         public const string Homepage = "https://github.com/arvinokavindrasubagus-svg/BAT-HTA2EXE";
         public const string AppId = "com.arvinokavindrasubagus.bathta2exe";
-        public const string BuildStamp = "20261207124548";
+        public const string BuildStamp = "20261207130213";
     }
 }

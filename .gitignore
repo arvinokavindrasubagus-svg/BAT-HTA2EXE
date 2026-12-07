@@ -14,5 +14,8 @@ dist/*
 !dist/BAT&HTA2EXE.exe
 !dist/LICENSE.txt
 
+# Local convenience copy of the built app
+/BAT&HTA2EXE.exe
+
 # Temporary launcher payloads
 .b2e_*

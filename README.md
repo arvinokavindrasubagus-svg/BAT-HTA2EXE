@@ -51,7 +51,7 @@ The download is a portable executable. Run it directly; there is nothing to inst
 
 1. Open BAT&HTA2EXE.
 2. Choose **Batch script** or **HTA app**.
-3. Drop your source file on the window, click the drop zone, or drag a file onto the app icon. You can also press `Ctrl` + `O`.
+3. Drop your source file anywhere on the window, click the drop zone, or drag a file onto the app icon. You can also press `Ctrl` + `O`. The picker lists every supported source type and switches to the matching tab automatically.
 4. Pick an output name and destination folder.
 5. Optionally choose an icon and adjust metadata.
 6. Click **Build executable** or press `Ctrl` + `Enter`.

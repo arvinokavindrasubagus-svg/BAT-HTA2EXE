@@ -58,7 +58,7 @@ namespace BatHta2Exe
             _webView = new WebView2();
             _webView.Dock = DockStyle.Fill;
             _webView.DefaultBackgroundColor = Color.FromArgb(10, 14, 22);
-            _webView.AllowExternalDrop = false;
+            _webView.AllowExternalDrop = true;
             Controls.Add(_webView);
 
             Load += OnLoad;
@@ -166,6 +166,18 @@ namespace BatHta2Exe
 
             try
             {
+                if (command == "file.drop")
+                {
+                    string dropped = GetDroppedFilePath(e);
+                    if (!string.IsNullOrEmpty(dropped) && IsSupported(dropped))
+                    {
+                        Dictionary<string, object> payload = new Dictionary<string, object>();
+                        payload["path"] = dropped;
+                        PostEvent("file.dropped", payload);
+                    }
+                    return;
+                }
+
                 if (command == "build.start")
                 {
                     StartBuild(id, args);
@@ -288,9 +300,14 @@ namespace BatHta2Exe
                 dialog.Title = hta ? "Choose an HTA source" : "Choose a batch script";
                 dialog.CheckFileExists = true;
                 dialog.Multiselect = false;
-                dialog.Filter = hta
-                    ? "HTA apps (*.hta;*.html;*.htm)|*.hta;*.html;*.htm|All files (*.*)|*.*"
-                    : "Batch scripts (*.bat;*.cmd)|*.bat;*.cmd|All files (*.*)|*.*";
+                // Always list every supported source type so an HTA or HTML file can
+                // be chosen even when the Batch script tab is active.
+                dialog.Filter =
+                    "Supported sources (*.bat;*.cmd;*.hta;*.html;*.htm)|*.bat;*.cmd;*.hta;*.html;*.htm|" +
+                    "Batch scripts (*.bat;*.cmd)|*.bat;*.cmd|" +
+                    "HTA apps (*.hta;*.html;*.htm)|*.hta;*.html;*.htm|" +
+                    "All files (*.*)|*.*";
+                dialog.FilterIndex = hta ? 3 : 1;
                 if (dialog.ShowDialog(this) == DialogResult.OK)
                 {
                     Activate();
@@ -666,6 +683,51 @@ namespace BatHta2Exe
                     break;
                 }
             }
+        }
+
+        private static string GetDroppedFilePath(CoreWebView2WebMessageReceivedEventArgs e)
+        {
+            try
+            {
+                if (e.AdditionalObjects == null || e.AdditionalObjects.Count == 0)
+                {
+                    return null;
+                }
+
+                object item = e.AdditionalObjects[0];
+                if (item == null)
+                {
+                    return null;
+                }
+
+                FileInfo file = item as FileInfo;
+                if (file != null)
+                {
+                    return file.FullName;
+                }
+
+                CoreWebView2File webFile = item as CoreWebView2File;
+                if (webFile != null)
+                {
+                    return webFile.Path;
+                }
+
+                string text = item as string;
+                if (!string.IsNullOrEmpty(text))
+                {
+                    return text;
+                }
+
+                if (File.Exists(item.ToString()))
+                {
+                    return item.ToString();
+                }
+            }
+            catch
+            {
+            }
+
+            return null;
         }
 
         private static bool IsSupported(string path)

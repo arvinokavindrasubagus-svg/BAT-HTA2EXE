@@ -216,8 +216,8 @@
     return index > 0 ? path.slice(0, index) : path;
   }
 
-  function stripExe(name) {
-    return (name || '').replace(/\.exe$/i, '');
+  function stripSourceExt(name) {
+    return (name || '').replace(/\.(exe|bat|cmd|hta|html?)$/i, '');
   }
 
   function joinPath(dir, name) {
@@ -449,7 +449,7 @@
     tabs.querySelectorAll('.seg-btn').forEach((button) => {
       button.classList.toggle('active', button.dataset.kind === kind);
     });
-    $('dropTypes').textContent = kind === 'hta' ? '.hta \u00b7 .html' : '.bat \u00b7 .cmd';
+    $('dropTypes').textContent = kind === 'hta' ? '.hta \u00b7 .html \u00b7 .htm' : '.bat \u00b7 .cmd';
     $('consoleRow').classList.toggle('is-hidden', kind !== 'bat');
     $('framelessRow').classList.toggle('is-hidden', kind !== 'hta');
     $('consoleToggle').disabled = kind !== 'bat';
@@ -503,9 +503,9 @@
       $('fileModified').textContent = info.modified || '';
       $('previewCode').textContent = info.preview || '';
       $('sourceHint').textContent = 'Ready';
-      $('outputName').value = stripExe(info.name);
+      $('outputName').value = stripSourceExt(info.name);
       $('outputDir').value = info.directory || '';
-      $('titleInput').value = stripExe(info.name);
+      $('titleInput').value = stripSourceExt(info.name);
       if (!$('versionInput').value) $('versionInput').value = '1.0.0.0';
       if (!$('publisherInput').value) $('publisherInput').value = state.info.defaultPublisher || state.info.author || '';
       syncBuildButton();
@@ -537,21 +537,53 @@
 
     $('clearFileBtn').addEventListener('click', () => clearFile(false));
 
+    let dragDepth = 0;
     let dragTimer = null;
     const setDrag = (active) => {
       $('dropzone').classList.toggle('is-dragover', active);
       if (dragTimer) clearTimeout(dragTimer);
       if (active) dragTimer = setTimeout(() => $('dropzone').classList.remove('is-dragover'), 1400);
     };
-    const zone = $('dropzone');
-    zone.addEventListener('dragenter', (event) => { event.preventDefault(); setDrag(true); });
-    zone.addEventListener('dragover', (event) => { event.preventDefault(); setDrag(true); });
-    zone.addEventListener('dragleave', () => setDrag(false));
-    zone.addEventListener('drop', (event) => {
+    const hasFiles = (event) => {
+      const types = event.dataTransfer && event.dataTransfer.types;
+      return !!types && Array.prototype.indexOf.call(types, 'Files') >= 0;
+    };
+
+    // WebView2 does not expose File.path to JavaScript, but it can pass the
+    // dropped File to the host through postMessageWithAdditionalObjects.
+    window.addEventListener('dragenter', (event) => {
+      if (!hasFiles(event)) return;
       event.preventDefault();
+      dragDepth += 1;
+      setDrag(true);
+    });
+    window.addEventListener('dragover', (event) => {
+      if (!hasFiles(event)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'copy';
+      setDrag(true);
+    });
+    window.addEventListener('dragleave', (event) => {
+      if (!hasFiles(event)) return;
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) setDrag(false);
+    });
+    window.addEventListener('drop', (event) => {
+      event.preventDefault();
+      dragDepth = 0;
       setDrag(false);
-      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
-      if (file && file.path) loadFile(file.path);
+      const files = event.dataTransfer && event.dataTransfer.files;
+      if (!files || !files.length) return;
+      const file = Array.prototype.find.call(files, (item) => /\.(bat|cmd|hta|html?)$/i.test(item.name));
+      if (!file) {
+        toast('Choose a .bat, .cmd, .hta, .html, or .htm file.', 'error');
+        return;
+      }
+      if (webview && typeof webview.postMessageWithAdditionalObjects === 'function') {
+        webview.postMessageWithAdditionalObjects({ cmd: 'file.drop' }, [file]);
+      } else {
+        toast('Drag and drop is unavailable here. Use the file picker instead.', 'error');
+      }
     });
   }
 
@@ -572,7 +604,7 @@
   function updateOutputPreview() {
     const hasFile = !!state.file;
     const name = hasFile
-      ? (sanitizeName($('outputName').value).trim() || stripExe(state.file.name) || 'app') + '.exe'
+      ? (sanitizeName($('outputName').value).trim() || stripSourceExt(state.file.name) || 'app') + '.exe'
       : '\u2014';
     const directory = hasFile ? ($('outputDir').value.trim() || state.file.directory) : '';
     const path = hasFile ? joinPath(directory, name) : 'Choose a source to preview the executable';
@@ -690,7 +722,7 @@
       admin: $('adminToggle').checked,
       console: $('consoleToggle').checked,
       frameless: $('framelessToggle').checked,
-      title: $('titleInput').value.trim() || stripExe(state.file.name),
+      title: $('titleInput').value.trim() || stripSourceExt(state.file.name),
       publisher: $('publisherInput').value.trim() || state.info.author || '',
       version: $('versionInput').value.trim() || '1.0.0.0',
       description: 'Packaged with ' + (state.info.name || 'BAT&HTA2EXE')

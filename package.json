@@ -1,0 +1,30 @@
+{
+  "name": "bat-hta2exe",
+  "productName": "BAT&HTA2EXE",
+  "version": "1.0.0",
+  "description": "Convert batch scripts and HTA apps into clean, standalone Windows executables.",
+  "author": {
+    "name": "Arvino Kavindra Subagus",
+    "url": "https://github.com/arvinokavindrasubagus-svg"
+  },
+  "license": "MIT",
+  "homepage": "https://github.com/arvinokavindrasubagus-svg/BAT-HTA2EXE",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/arvinokavindrasubagus-svg/BAT-HTA2EXE.git"
+  },
+  "private": true,
+  "scripts": {
+    "build": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "build:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build.ps1 -DebugBuild",
+    "icon": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/make-icon.ps1",
+    "start": "powershell -NoProfile -Command \"Start-Process -FilePath 'dist\\BAT&HTA2EXE.exe'\""
+  },
+  "build": {
+    "appId": "com.arvinokavindrasubagus.bathta2exe",
+    "productName": "BAT&HTA2EXE",
+    "copyright": "Copyright (c) 2026 Arvino Kavindra Subagus",
+    "output": "dist",
+    "icon": "assets/app.ico"
+  }
+}

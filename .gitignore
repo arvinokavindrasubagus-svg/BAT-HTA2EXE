@@ -1,0 +1,18 @@
+# Build workspace and compiler output
+.build/
+bin/
+obj/
+out/
+
+# Local logs and IDE files
+*.log
+*.user
+.vs/
+
+# Generated output, except the shipped executable and license
+dist/*
+!dist/BAT&HTA2EXE.exe
+!dist/LICENSE.txt
+
+# Temporary launcher payloads
+.b2e_*

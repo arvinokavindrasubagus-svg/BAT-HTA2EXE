@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>HTA Test</title>
+<hta:application id="app" border="thick" caption="yes" showintaskbar="yes" />
+<style>
+  html, body { margin: 0; height: 100%; }
+  body {
+    display: grid; place-items: center;
+    font-family: "Segoe UI", sans-serif;
+    background: radial-gradient(circle at 30% 20%, #1b2450, #080b14 70%);
+    color: #eef2ff;
+  }
+  .card {
+    width: 460px; padding: 36px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,.12);
+    background: rgba(17,23,37,.85);
+    box-shadow: 0 30px 80px rgba(0,0,0,.5);
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -.03em; }
+  p { margin: 0; color: #a1acc2; line-height: 1.6; }
+  .badge { display: inline-block; margin-bottom: 14px; padding: 4px 9px; border-radius: 99px;
+    background: rgba(124,108,255,.18); color: #b9b1ff; font-size: 11px; letter-spacing: .12em; }
+</style>
+<script language="VBScript">
+  Sub window_onload
+    Dim fso, f
+    Set fso = CreateObject("Scripting.FileSystemObject")
+    Set f = fso.CreateTextFile("hta-output.txt", True)
+    f.WriteLine "HTA_OK"
+    f.Close
+  End Sub
+</script>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">HTA RUNTIME</div>
+    <h1>Frameless window test</h1>
+    <p>This page was loaded from a converted executable. The outer HTA chrome should be completely gone, leaving only this HTML.</p>
+  </div>
+</body>
+</html>
